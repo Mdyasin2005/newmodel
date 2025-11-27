@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Little Secret</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400;500&display=swap');
+
+        :root {
+            --primary: #ff7eb3;
+            --secondary: #ff758c;
+            --bg-deep: #2c0e37;
+            --glass: rgba(255, 255, 255, 0.1);
+            --border: rgba(255, 255, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: radial-gradient(circle at center, #461b47, #1a0b2e);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            color: white;
+            position: relative;
+        }
+
+        /* --- Cinematic Background --- */
+        .firefly {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff, 0 0 20px var(--primary);
+            animation: fly 10s infinite linear;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes fly {
+            0% { transform: translateY(110vh) translateX(-10vw); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-10vh) translateX(10vw); opacity: 0; }
+        }
+
+        /* --- Glass Card --- */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            background: linear-gradient(to right, #ff9a9e, #fecfef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(255, 117, 140, 0.3);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            color: #ffd1dc;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            min-height: 3rem; /* Prevents layout jump */
+        }
+
+        /* --- Buttons --- */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #ff7eb3, #ff758c);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 117, 140, 0.4);
+        }
+
+        .btn-no {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(255, 117, 140, 0.6);
+        }
+
+        .btn-no:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
+        }
+
+        /* --- Progress Dots --- */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 2rem;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+        .dot.active {
+            background: #ff7eb3;
+            box-shadow: 0 0 10px #ff7eb3;
+        }
+
+        /* --- Transitions --- */
+        .hidden { display: none; }
+        
+        .fade-enter {
+            animation: fadeIn 0.6s forwards;
+        }
+        .fade-exit {
+            animation: fadeOut 0.4s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+
+        .heart-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: heartbeat 2s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        #confetti {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+    <canvas id="confetti"></canvas>
+
+    <div id="main-card" class="card fade-enter">
+        </div>
+
+    <script>
+        // --- DATA: EDIT YOUR QUESTIONS HERE ---
+        const questions = [
+            {
+                icon: "✨",
+                title: "First Thoughts",
+                text: "Do you believe in love at first sight?",
+                yesBtn: "I do",
+                noBtn: "Not really"
+            },
+            {
+                icon: "💋",
+                title: "A Gentle Question",
+                text: "Have you experienced your first kiss yet?",
+                yesBtn: "Yes",
+                noBtn: "Not yet"
+            },
+            {
+                icon: "🌸",
+                title: "A Whisper...",
+                text: "Are you still holding onto your purity?<br><span style='font-size:0.8em; opacity:0.7'>(Are you a virgin?)</span>",
+                yesBtn: "Yes, I am",
+                noBtn: "No, I'm not"
+            },
+            {
+                icon: "💌",
+                title: "The Heart",
+                text: "Is there someone special living in your mind right now?",
+                yesBtn: "Yes, there is",
+                noBtn: "My heart is free"
+            }
+        ];
+
+        // --- APP STATE ---
+        let currentStep = -1; // -1 is Intro
+        let answers = [];
+
+        // --- DOM ELEMENTS ---
+        const card = document.getElementById('main-card');
+        const starContainer = document.getElementById('stars-container');
+
+        // --- FUNCTIONS ---
+
+        // 1. Initial Render (Intro)
+        function renderIntro() {
+            card.innerHTML = `
+                <h1>Hello, Lovely</h1>
+                <p>We all have stories written in the stars.<br>May I ask you a few personal questions?</p>
+                <button class="btn-yes" onclick="nextStep()">Begin Journey</button>
+            `;
+        }
+
+        // 2. Question Render
+        function renderQuestion(index) {
+            const q = questions[index];
+            
+            // Create dots HTML
+            let dotsHtml = '<div class="progress-dots">';
+            for(let i=0; i<questions.length; i++) {
+                dotsHtml += `<div class="dot ${i === index ? 'active' : ''}"></div>`;
+            }
+            dotsHtml += '</div>';
+
+            card.innerHTML = `
+                <div class="heart-icon">${q.icon}</div>
+                <h2>${q.title}</h2>
+                <p>${q.text}</p>
+                <div class="btn-group">
+                    <button class="btn-yes" onclick="handleAnswer('Yes')">${q.yesBtn}</button>
+                    <button class="btn-no" onclick="handleAnswer('No')">${q.noBtn}</button>
+                </div>
+                ${dotsHtml}
+            `;
+        }
+
+        // 3. Outro Render
+        function renderOutro() {
+            startConfetti();
+            card.innerHTML = `
+                <div class="heart-icon">💖</div>
+                <h1>Beautiful.</h1>
+                <p>Thank you for sharing your story with me.<br>You are a unique and precious soul.</p>
+                <button class="btn-no" onclick="location.reload()">Replay</button>
+            `;
+        }
+
+        // --- TRANSITION LOGIC ---
+        function nextStep() {
+            // Fade out current content
+            card.classList.remove('fade-enter');
+            card.classList.add('fade-exit');
+
+            setTimeout(() => {
+                currentStep++;
+                
+                if (currentStep < questions.length) {
+                    renderQuestion(currentStep);
+                } else {
+                    renderOutro();
+                }
+
+                // Fade back in
+                card.classList.remove('fade-exit');
+                card.classList.add('fade-enter');
+            }, 400); // Wait for fade out animation
+        }
+
+        function handleAnswer(answer) {
+            answers.push(answer);
+            nextStep();
+        }
+
+        // --- STARTUP ---
+        renderIntro(); // Start the app
+
+        // --- VISUALS (Fireflies & Confetti) ---
+        
+        // Fireflies
+        for(let i=0; i<30; i++) {
+            let div = document.createElement('div');
+            div.classList.add('firefly');
+            div.style.left = Math.random() * 100 + 'vw';
+            div.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            div.style.animationDelay = Math.random() * 5 + 's';
+            starContainer.appendChild(div);
+        }
+
+        // Confetti Engine
+        const canvas = document.getElementById("confetti");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+        const colors = ['#ff7eb3', '#ff758c', '#ffffff', '#ffd1ff'];
+
+        function startConfetti() {
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    w: Math.random() * 8 + 2,
+                    h: Math.random() * 8 + 2,
+                    speedX: Math.random() * 10 - 5,
+                    speedY: Math.random() * 10 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 100
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                p.speedY += 0.1;
+                p.life--;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                if (p.life <= 0) particles.splice(index, 1);
+            });
+            if (particles.length > 0) requestAnimationFrame(animateConfetti);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
